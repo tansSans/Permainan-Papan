@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Tic Tac Toe</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+      background-color: #f0f0f0;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    #board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 5px;
+      justify-content: center;
+      margin: auto;
+    }
+
+    .cell {
+      background-color: white;
+      border: 2px solid #333;
+      font-size: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .cell:hover {
+      background-color: #e0e0e0;
+    }
+
+    #status {
+      margin-top: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    #reset {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    a {
+        text-decoration: none;
+        color: red;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Tic Tac Toe</h1>
+  <div id="board"></div>
+  <div id="status">Giliran: X</div>
+  <button id="reset">Reset Permainan</button>
+  <div>
+    <p></p>
+    <a href="index.html">Back Home!</a>
+  </div>
+ 
+  <script>
+    const board = document.getElementById('board');
+    const status = document.getElementById('status');
+    const resetButton = document.getElementById('reset');
+
+    let currentPlayer = 'X';
+    let cells = [];
+    let gameActive = true;
+
+    function createBoard() {
+      board.innerHTML = '';
+      cells = [];
+      gameActive = true;
+      status.textContent = 'Giliran: X';
+      currentPlayer = 'X';
+
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement('div');
+        cell.classList.add('cell');
+        cell.dataset.index = i;
+        cell.addEventListener('click', handleCellClick);
+        board.appendChild(cell);
+        cells.push(cell);
+      }
+    }
+
+    function handleCellClick(e) {
+      const cell = e.target;
+
+      if (!gameActive || cell.textContent !== '') return;
+
+      cell.textContent = currentPlayer;
+
+      if (checkWinner()) {
+        status.textContent = `Pemain ${currentPlayer} menang!`;
+        gameActive = false;
+        return;
+      }
+
+      if (isDraw()) {
+        status.textContent = 'Permainan Seri!';
+        gameActive = false;
+        return;
+      }
+
+      currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+      status.textContent = `Giliran: ${currentPlayer}`;
+    }
+
+    function checkWinner() {
+      const winPatterns = [
+        [0,1,2],
+        [3,4,5],
+        [6,7,8],
+        [0,3,6],
+        [1,4,7],
+        [2,5,8],
+        [0,4,8],
+        [2,4,6],
+      ];
+
+      return winPatterns.some(pattern => {
+        const [a, b, c] = pattern;
+        return (
+          cells[a].textContent &&
+          cells[a].textContent === cells[b].textContent &&
+          cells[a].textContent === cells[c].textContent
+        );
+      });
+    }
+
+    function isDraw() {
+      return cells.every(cell => cell.textContent !== '');
+    }
+
+    resetButton.addEventListener('click', createBoard);
+
+    createBoard(); // Inisialisasi pertama kali
+  </script>
+
+</body>
+</html>

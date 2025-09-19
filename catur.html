@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Permainan Catur</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+      background-color: #f0f0f0;
+    }
+
+    a {
+        text-decoration: none;
+        color: red;
+    }
+
+    #board {
+      display: grid;
+      grid-template-columns: repeat(8, 60px);
+      grid-template-rows: repeat(8, 60px);
+      gap: 1px;
+      justify-content: center;
+      margin: auto;
+    }
+
+    .cell {
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .white {
+      background-color: #f0d9b5;
+    }
+
+    .black {
+      background-color: #b58863;
+    }
+
+    .piece {
+      font-size: 32px;
+      cursor: pointer;
+    }
+
+    .highlight {
+      background-color: #ffd700;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Permainan Catur</h1>
+  <div id="board"></div>
+  <div>
+    <p></p>
+    <a href="index.html">Back Home!</a>
+</div>
+
+  <script>
+    const board = document.getElementById('board');
+    let selectedPiece = null;
+
+    const initialBoard = [
+      ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'],
+      ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p'],
+      ['.', '.', '.', '.', '.', '.', '.', '.'],
+      ['.', '.', '.', '.', '.', '.', '.', '.'],
+      ['.', '.', '.', '.', '.', '.', '.', '.'],
+      ['.', '.', '.', '.', '.', '.', '.', '.'],
+      ['P', 'P', 'P', 'P', 'P', 'P', 'P', 'P'],
+      ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'],
+    ];
+
+    function createBoard() {
+      board.innerHTML = '';
+      for (let row = 0; row < 8; row++) {
+        for (let col = 0; col < 8; col++) {
+          const cell = document.createElement('div');
+          cell.classList.add('cell');
+          cell.classList.add((row + col) % 2 === 0 ? 'white' : 'black');
+          cell.dataset.row = row;
+          cell.dataset.col = col;
+
+          const piece = initialBoard[row][col];
+          if (piece !== '.') {
+            const pieceElement = document.createElement('span');
+            pieceElement.textContent = piece;
+            pieceElement.classList.add('piece');
+            cell.appendChild(pieceElement);
+          }
+
+          cell.addEventListener('click', handleCellClick);
+          board.appendChild(cell);
+        }
+      }
+    }
+
+    function handleCellClick(event) {
+      const cell = event.target;
+      const row = parseInt(cell.dataset.row);
+      const col = parseInt(cell.dataset.col);
+
+      if (selectedPiece) {
+        movePiece(row, col);
+        selectedPiece = null;
+        removeHighlights();
+      } else {
+        selectPiece(row, col);
+      }
+    }
+
+    function selectPiece(row, col) {
+      const piece = initialBoard[row][col];
+      if (piece === '.') return;
+
+      selectedPiece = { piece, row, col };
+      highlightAvailableMoves(row, col);
+    }
+
+    function highlightAvailableMoves(row, col) {
+      const piece = initialBoard[row][col];
+
+      // Menyorot gerakan dasar untuk bidak
+      if (piece.toLowerCase() === 'p') {
+        // Pion (contoh: bisa maju 1 langkah atau 2 langkah di awal)
+        const direction = piece === 'P' ? -1 : 1;
+        const move1 = (row + direction >= 0 && row + direction < 8 && initialBoard[row + direction][col] === '.');
+        const move2 = (row === 6 || row === 1) && initialBoard[row + direction * 2][col] === '.';
+
+        if (move1) highlightCell(row + direction, col);
+        if (move2) highlightCell(row + direction * 2, col);
+      }
+
+      // Highlighting lainnya bisa ditambahkan berdasarkan aturan gerakan
+    }
+
+    function highlightCell(row, col) {
+      const cell = document.querySelector(`[data-row='${row}'][data-col='${col}']`);
+      if (cell) {
+        cell.classList.add('highlight');
+      }
+    }
+
+    function removeHighlights() {
+      const highlightedCells = document.querySelectorAll('.highlight');
+      highlightedCells.forEach(cell => {
+        cell.classList.remove('highlight');
+      });
+    }
+
+    function movePiece(row, col) {
+      const fromRow = selectedPiece.row;
+      const fromCol = selectedPiece.col;
+
+      // Pindahkan bidak
+      initialBoard[row][col] = initialBoard[fromRow][fromCol];
+      initialBoard[fromRow][fromCol] = '.';
+
+      createBoard(); // Re-render papan setelah gerakan
+    }
+
+    createBoard(); // Inisialisasi papan catur
+  </script>
+
+</body>
+</html>
